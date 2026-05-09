@@ -1,0 +1,23 @@
+# Define the paths to clear
+$TempFolders = @(
+    "$env:USERPROFILE\AppData\Local\Temp\*",
+    "C:\Windows\Temp\*"
+)
+
+Write-Host "Starting temporary file cleanup..." -ForegroundColor Cyan
+
+foreach ($Path in $TempFolders) {
+    Write-Host "Clearing: $Path" -ForegroundColor Yellow
+    try {
+        # Remove-Item deletes the files
+        # -Recurse ensures subfolders are included
+        # -Force helps delete hidden or read-only files
+        # -ErrorAction SilentlyContinue ignores files currently in use by the system
+        Remove-Item -Path $Path -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    catch {
+        Write-Host "Could not fully clear $Path" -ForegroundColor Red
+    }
+}
+
+Write-Host "Cleanup complete!" -ForegroundColor Green
